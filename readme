@@ -1,50 +1,188 @@
-# Mudra Vachan
+# 🎭 Mudra Vachan
 
-A real-time Kathak hand-gesture (mudra) reader that runs entirely in the browser.
-Your webcam feed never leaves your machine — inference happens client-side with
-`onnxruntime-web`, using a YOLOv8n model trained on the Asanyukta Kathak Mudra
-dataset (26 single-hand mudras, ~1,540 labeled images).
+> **Real-Time Kathak Mudra Recognition in the Browser using YOLOv8 and ONNX**
 
-## Files
+Mudra Vachan is a browser-based hand gesture recognition system that identifies **26 Asanyukta Kathak mudras** in real time using your webcam. The application runs entirely on the client side, ensuring that your video feed never leaves your device.
 
-- `index.html` — page structure
-- `style.css` — visual design
-- `app.js` — webcam capture, ONNX inference, YOLOv8 postprocessing (NMS), drawing
-- `best.onnx` — your trained model, exported from `best.pt` (opset 12, imgsz 640)
+The project uses a **YOLOv8n** model trained on a custom Kathak Mudra dataset and exported to **ONNX** for browser inference with **ONNX Runtime Web**.
 
-## Running it
+---
 
-Browsers block camera access and local file fetches on `file://` pages, so you need
-to serve the folder over a local server. From inside this folder, run one of:
+## ✨ Features
+
+- 🎥 Real-time webcam-based mudra detection
+- 🤖 YOLOv8n object detection model
+- 🌐 Runs entirely in the browser (no backend required)
+- 🔒 Privacy-friendly — webcam frames never leave your device
+- ⚡ ONNX Runtime Web inference
+- 🎯 Non-Maximum Suppression (NMS) for accurate detections
+- 🖐️ Supports **26 Asanyukta Kathak Mudras**
+- 📈 Frame smoothing to reduce prediction flicker
+- 🚀 Easily deployable on GitHub Pages, Netlify, or Vercel
+
+---
+
+## 🏗️ Project Structure
+
+```
+Mudra-Vachan/
+│
+├── index.html          # Webpage layout
+├── style.css           # Styling
+├── app.js              # Webcam, inference & visualization
+├── best.onnx           # Trained YOLOv8 ONNX model
+└── README.md
+```
+
+---
+
+## 🧠 Model Information
+
+The application uses:
+
+- **Model:** YOLOv8n
+- **Framework:** Ultralytics YOLOv8
+- **Inference:** ONNX Runtime Web
+- **Input Size:** 640 × 640
+- **Export Format:** ONNX (Opset 12)
+
+### Dataset
+
+The model was trained on a custom **Asanyukta Kathak Mudra Dataset** containing:
+
+- **26 single-hand mudra classes**
+- Approximately **1,540 annotated images**
+
+---
+
+## 🖐️ Supported Mudras
+
+- Hamsapaksha
+- Aral
+- Ardhachandra
+- Ardhpataka
+- Bhramara
+- Chandrakala
+- Chatur
+- Hamsaasya
+- Kangul
+- Kapitth
+- Kartarimukh
+- Katak
+- Mayur
+- Mrighasheesh
+- Mukul
+- Mushti
+- Padamkosh
+- Pataka
+- Sarpsheesh
+- Shikhar
+- Shuktund
+- Sinhamukh
+- Soochi
+- Tamrachud
+- Tripataka
+- Trishool
+
+---
+
+## 🚀 Running Locally
+
+Because browsers block camera access on local files (`file://`), serve the project using a local web server.
+
+### Option 1: Python
 
 ```bash
-# Python (usually already installed)
 python3 -m http.server 8000
+```
 
-# or Node
+### Option 2: Node.js
+
+```bash
 npx serve .
 ```
 
-Then open **http://localhost:8000** in Chrome, Firefox, or Safari and click
-**Begin reading**. Grant camera permission when prompted.
+Open:
 
-## Notes on the model
+```
+http://localhost:8000
+```
 
-- Classes (in model order): Hamsapaksha, aral, ardhachandra, ardhpataka, bhramara,
-  chandrakala, chatur, hansaasya, kangul, kapitth, kartarimukh, katak, mayur,
-  mrighasheesh, mukul, mushti, padamkosh, pataka, sarpsheesh, shikhar, shuktund,
-  sinhamukh, soochi, tamrachud, tripataka, trishool.
-- Detection score threshold is 0.45 and IoU threshold for NMS is 0.45 — tune these
-  in `app.js` (`SCORE_THRESHOLD`, `IOU_THRESHOLD`) if you find it too strict or too
-  trigger-happy once you test with your own hand and lighting.
-- The reading panel smooths across the last 5 frames (majority vote) so the label
-  doesn't flicker between near-tied classes — tune with `SMOOTHING_FRAMES`.
-- Inference runs on the WASM backend for broad compatibility. If you want more
-  speed on machines with a GPU, you can add `"webgpu"` to the `executionProviders`
-  array in `app.js` (support varies by browser).
+Grant camera permission and click **Begin Reading**.
 
-## Deploying it
+---
 
-Any static host works (GitHub Pages, Netlify, Vercel, S3 + CloudFront) since there's
-no backend — just upload all four files together, keeping `best.onnx` alongside
-`index.html`. Camera access requires HTTPS in production (localhost is exempt).
+## ⚙️ Configuration
+
+Several parameters can be adjusted inside `app.js`:
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `SCORE_THRESHOLD` | 0.45 | Minimum confidence required for detection |
+| `IOU_THRESHOLD` | 0.45 | Non-Maximum Suppression threshold |
+| `SMOOTHING_FRAMES` | 5 | Number of previous frames used for majority voting |
+
+Increase the score threshold for fewer false positives or decrease it for higher sensitivity.
+
+---
+
+## 💻 Technology Stack
+
+- HTML5
+- CSS3
+- JavaScript (ES6)
+- Ultralytics YOLOv8
+- ONNX Runtime Web
+- WebAssembly (WASM)
+- WebRTC Camera API
+
+---
+
+## 🚀 Deployment
+
+Since the application is fully static, it can be deployed on:
+
+- GitHub Pages
+- Netlify
+- Vercel
+- Cloudflare Pages
+- Amazon S3 + CloudFront
+
+> **Note:** Camera access requires **HTTPS** in production (localhost is exempt).
+
+---
+
+## 📸 How It Works
+
+1. Access the user's webcam.
+2. Capture video frames in real time.
+3. Preprocess each frame for the YOLOv8 model.
+4. Perform inference using ONNX Runtime Web.
+5. Apply Non-Maximum Suppression (NMS).
+6. Display detected mudras with confidence scores.
+7. Smooth predictions over multiple frames for stable output.
+
+---
+
+## 🎯 Future Improvements
+
+- Support for **Samyukta (double-hand) mudras**
+- Gesture sequence recognition
+- Performance optimization with WebGPU
+- Mobile device optimization
+- Audio feedback for detected mudras
+- Multilingual interface
+
+---
+
+## 👨‍💻 Author
+
+**Ayushi Pradhan**
+
+Developed as a computer vision project exploring the intersection of **Indian classical dance**, **artificial intelligence**, and **web technologies**.
+
+---
+
+## 📄 License
+
+This project is intended for educational and research purposes. Please ensure that any datasets or model weights used comply with their respective licenses.
