@@ -1,0 +1,50 @@
+# Mudra Vachan
+
+A real-time Kathak hand-gesture (mudra) reader that runs entirely in the browser.
+Your webcam feed never leaves your machine — inference happens client-side with
+`onnxruntime-web`, using a YOLOv8n model trained on the Asanyukta Kathak Mudra
+dataset (26 single-hand mudras, ~1,540 labeled images).
+
+## Files
+
+- `index.html` — page structure
+- `style.css` — visual design
+- `app.js` — webcam capture, ONNX inference, YOLOv8 postprocessing (NMS), drawing
+- `best.onnx` — your trained model, exported from `best.pt` (opset 12, imgsz 640)
+
+## Running it
+
+Browsers block camera access and local file fetches on `file://` pages, so you need
+to serve the folder over a local server. From inside this folder, run one of:
+
+```bash
+# Python (usually already installed)
+python3 -m http.server 8000
+
+# or Node
+npx serve .
+```
+
+Then open **http://localhost:8000** in Chrome, Firefox, or Safari and click
+**Begin reading**. Grant camera permission when prompted.
+
+## Notes on the model
+
+- Classes (in model order): Hamsapaksha, aral, ardhachandra, ardhpataka, bhramara,
+  chandrakala, chatur, hansaasya, kangul, kapitth, kartarimukh, katak, mayur,
+  mrighasheesh, mukul, mushti, padamkosh, pataka, sarpsheesh, shikhar, shuktund,
+  sinhamukh, soochi, tamrachud, tripataka, trishool.
+- Detection score threshold is 0.45 and IoU threshold for NMS is 0.45 — tune these
+  in `app.js` (`SCORE_THRESHOLD`, `IOU_THRESHOLD`) if you find it too strict or too
+  trigger-happy once you test with your own hand and lighting.
+- The reading panel smooths across the last 5 frames (majority vote) so the label
+  doesn't flicker between near-tied classes — tune with `SMOOTHING_FRAMES`.
+- Inference runs on the WASM backend for broad compatibility. If you want more
+  speed on machines with a GPU, you can add `"webgpu"` to the `executionProviders`
+  array in `app.js` (support varies by browser).
+
+## Deploying it
+
+Any static host works (GitHub Pages, Netlify, Vercel, S3 + CloudFront) since there's
+no backend — just upload all four files together, keeping `best.onnx` alongside
+`index.html`. Camera access requires HTTPS in production (localhost is exempt).
